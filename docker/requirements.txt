@@ -1,0 +1,9 @@
+# nnUNet v2 pipeline + post-processing deps.
+# NOTE: base image already ships torch, numpy, scipy, cuda, cudnn — do NOT pin them here
+# unless you need a specific version, since that would trigger a torch reinstall.
+nnunetv2==2.5.1
+SimpleITK==2.4.0
+nibabel==5.2.1
+connected-components-3d==3.19.0
+scikit-image==0.24.0
+tqdm==4.66.5

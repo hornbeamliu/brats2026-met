@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Model weights (distributed separately, ~3.9 GB)
+docker/weights/
+*.pth
+
+# Data & predictions
+*.nii
+*.nii.gz
+*.npz
+
+# Local outputs / logs
+logs/
+*.log
+.env

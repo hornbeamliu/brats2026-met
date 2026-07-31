@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# L1 ladder rung: apply S-35 sub2 (R5_10 -> R8b10 -> R3 -> R1) per fold, then
+# score the full 5-fold OOF with the official pipeline.
+# See docs/oof_postproc_overfit_check_plan.md
+set -euo pipefail
+cd /mnt/data1/lhb/MoD
+
+PRED_ROOT="nnUNet_results/Dataset004_BraTS2025MET/nnUNetTrainer_ResEncL__nnUNetResEncUNetLPlans__3d_fullres"
+OUT_ROOT="logs/pp_ladder/sub2"
+RULES="R5_10,R8b10,R3,R1"   # S-35 sub2, exact order (docker/postprocess.py authoritative)
+
+for k in 0 1 2 3 4; do
+  echo "=== [L1 sub2] postprocess fold_${k} ==="
+  /usr/bin/python3 scripts/postprocess_brats.py \
+    --in-dir  "${PRED_ROOT}/fold_${k}/validation" \
+    --out-dir "${OUT_ROOT}/fold_${k}" \
+    --rules   "${RULES}"
+done
+
+echo "=== [L1 sub2] official 5-fold OOF eval ==="
+/usr/bin/python3 scripts/eval_all_fold_OOF.py \
+  --pred-template "${OUT_ROOT}/fold_{fold}" --label sub2
+
+echo "=== [L1 sub2] DONE ==="
