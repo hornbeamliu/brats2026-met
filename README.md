@@ -50,8 +50,9 @@ Model **weights are not stored in this repository** (~3.9 GB); see below.
 
 ## Model weights
 
-Download the 5-fold weights and place them under `docker/weights/` with this
-layout (the `Dockerfile` bakes them into the image at build time):
+The trained 5-fold weights (~3.9 GB) are **not yet publicly released**. Once
+available, place them under `docker/weights/` with this layout (the `Dockerfile`
+bakes them into the image at build time):
 
 ```
 docker/weights/Dataset004_BraTS2025MET/
@@ -61,8 +62,6 @@ docker/weights/Dataset004_BraTS2025MET/
     fold_4/checkpoint_final.pth
     dataset.json  plans.json  dataset_fingerprint.json
 ```
-
-> **Weights download:** `<ADD RELEASE-ASSET OR DRIVE LINK HERE>`
 
 ## Build & run the container
 
