@@ -35,9 +35,9 @@ script scores raw predictions or any post-processed ladder rung.
 
 Usage
 -----
-  /usr/bin/python3 scripts/eval_all_fold_OOF.py --label raw
-  /usr/bin/python3 scripts/eval_all_fold_OOF.py \
-      --pred-template "logs/pp_ladder/sub2/fold_{fold}" --label sub2
+  BRATS_ROOT=/path/to/data python3 eval_all_fold_OOF.py --label raw
+  BRATS_ROOT=/path/to/data python3 eval_all_fold_OOF.py \
+      --pred-template "$BRATS_ROOT/logs/pp_ladder/sub2/fold_{fold}" --label sub2
 
 Options:
   --folds 0 1 2 3 4        which folds to include (default all 5)
@@ -47,6 +47,7 @@ Options:
 """
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -58,7 +59,9 @@ from brats_evaluation import config_path, evaluate_single_exam
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import eval_official_agg as ea  # noqa: E402  (jsonl_to_official_json, parse_mets_results, summarize, thresholds)
 
-REPO = Path("/mnt/data1/lhb/MoD")
+# Data root holding nnUNet_results / nnUNet_raw / logs.
+# Override with the BRATS_ROOT environment variable (defaults to the CWD).
+REPO = Path(os.environ.get("BRATS_ROOT", ".")).resolve()
 DEFAULT_PRED_TEMPLATE = str(
     REPO / "nnUNet_results/Dataset004_BraTS2025MET/"
     "nnUNetTrainer_ResEncL__nnUNetResEncUNetLPlans__3d_fullres/fold_{fold}/validation"

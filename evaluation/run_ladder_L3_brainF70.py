@@ -19,6 +19,7 @@ Then hands the output to scripts/eval_all_fold_OOF.py (official agg).
 
 See docs/oof_postproc_overfit_check_plan.md (§7.5 L3).
 """
+import os
 import subprocess
 import sys
 import time
@@ -27,8 +28,11 @@ from pathlib import Path
 import numpy as np
 import SimpleITK as sitk
 
-REPO = Path("/mnt/data1/lhb/MoD")
-sys.path.insert(0, str(REPO / "scripts"))
+# Data root holding nnUNet_raw / logs. Override with BRATS_ROOT (default CWD).
+REPO = Path(os.environ.get("BRATS_ROOT", ".")).resolve()
+# rc_gap post-processing modules ship alongside this repo under docker/.
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "docker"))
 from rc_gap.rc_outside_brain_suppress import suppress_case  # noqa: E402
 
 V3_ROOT = REPO / "logs/pp_ladder/v3"                 # L2 output (input seg)
@@ -89,7 +93,7 @@ def main():
 
     print("\n=== [L3 brainF70] official 5-fold OOF eval ===", flush=True)
     subprocess.run(
-        ["/usr/bin/python3", str(REPO / "scripts/eval_all_fold_OOF.py"),
+        [sys.executable, str(HERE / "eval_all_fold_OOF.py"),
          "--pred-template", str(OUT_ROOT / "fold_{fold}"), "--label", "brainF70"],
         cwd=str(REPO), check=True,
     )

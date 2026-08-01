@@ -34,10 +34,11 @@ docker/         Self-contained inference + post-processing container (authoritat
   entrypoint.py       /input → stage → 5-fold ensemble → post-process → flat /output
   predict.py          5-fold ResEnc-L ensemble via the nnUNetv2 Python API
   postprocess.py      Three-stage cascade (RuleClean → BoundaryExpand → brainF70)
-  mod_trainer.py      Custom trainer class (checkpoints record nnUNetTrainer_ResEncL)
+  resenc_trainer.py   Custom trainer class (checkpoints record nnUNetTrainer_ResEncL)
   rc_gap/             RC post-processing modules used by postprocess.py
   requirements.txt    Frozen Python deps
 evaluation/     Leakage-free 5-fold out-of-fold (OOF) audit used for the paper's ablations
+  postprocess_brats.py    Standalone RuleClean (Stage 1) applier used by the L1 rung
   eval_all_fold_OOF.py    5-fold OOF scoring, official lesion-wise aggregation
   eval_official_agg.py    Official Panoptica `mets` aggregation (vol thr 27 mm³, overlap 0.2)
   run_ladder_L1_sub2.sh   Ablation rung: + RuleClean
@@ -85,10 +86,14 @@ The ablation ladder quantifies each post-processing stage on all 1,296 training
 cases via leakage-free 5-fold OOF (each case scored only by the fold that held it
 out). Run the rungs in order, then score:
 
+Set `BRATS_ROOT` to the data root that holds `nnUNet_results/`, `nnUNet_raw/`,
+and `logs/`, then run the rungs in order:
+
 ```bash
-python evaluation/run_ladder_L1_sub2.sh      # + RuleClean
-python evaluation/run_ladder_L2_v3.py        # + BoundaryExpand
-python evaluation/run_ladder_L3_brainF70.py  # + brainF70 (= submission)
+export BRATS_ROOT=/path/to/your/nnunet/root
+bash   evaluation/run_ladder_L1_sub2.sh       # + RuleClean
+python evaluation/run_ladder_L2_v3.py         # + BoundaryExpand
+python evaluation/run_ladder_L3_brainF70.py   # + brainF70 (= submission)
 ```
 
 Official-caliber OOF avg4 (mean of ET/TC/WT/RC LW-DSC):
@@ -97,10 +102,11 @@ RuleClean and BoundaryExpand are per-fold-consistent improvements; brainF70's ne
 effect lies within fold-to-fold noise (retained for the submission but not counted
 as a demonstrated improvement).
 
-> **Note:** the `evaluation/` scripts currently contain hard-coded absolute paths
-> (repository root, nnU-Net `validation/` prediction directories, `labelsTr/`
-> ground truth). Edit the path constants near the top of each script to match your
-> environment before running.
+> **Note:** the ladder reproduces the audit on nnU-Net's per-fold `validation/`
+> predictions (NIfTI + `.npz` softmax), which you obtain by training the 5 folds
+> yourself. All data locations are resolved from `BRATS_ROOT`; helper scripts and
+> `rc_gap/` modules are resolved relative to the repository, so no path editing is
+> needed.
 
 ## Dependencies
 

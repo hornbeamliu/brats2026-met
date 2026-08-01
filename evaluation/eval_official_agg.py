@@ -21,11 +21,11 @@ The official parser is what enforces the online rules we care about:
     never into the DSC mean.
 
 Usage:
-  /usr/bin/python3 scripts/eval_official_agg.py <PER_CASE_JSONL> <LABEL> [OUT_CSV]
+  python3 eval_official_agg.py <PER_CASE_JSONL> <LABEL> [OUT_CSV]
 
 Compare two runs:
-  /usr/bin/python3 scripts/eval_official_agg.py logs/eval_oof_raw_val_cases.jsonl baseline
-  /usr/bin/python3 scripts/eval_official_agg.py logs/eval_rc_patchbias_R2_raw.jsonl R2@300
+  python3 eval_official_agg.py raw_val_cases.jsonl baseline
+  python3 eval_official_agg.py rc_patchbias_R2_raw.jsonl R2
 """
 import json
 import sys

@@ -2,9 +2,9 @@
 # Target: NVIDIA A10G 24GB / CUDA <= 13.0 / linux/amd64
 # Network: none (all deps and weights baked in at build time)
 #
-# Build:  docker build -t docker.synapse.org/<PROJECT>/brats2026_met:v0.1 -f Dockerfile ..
-# Test:   see /mnt/data1/lhb/MoD/BRATS2026_SUBMISSION_CHECKLIST.md § Layer 1
-# Push:   docker push docker.synapse.org/<PROJECT>/brats2026_met:v0.1
+# Build:  docker build -t brats2026_met:latest -f docker/Dockerfile .   (context = repo root)
+# Run:    see README.md ("Build & run the container")
+# Push:   docker push docker.synapse.org/<PROJECT>/brats2026_met:<tag>
 
 # Ampere sm_86 compatible; PyTorch 2.3 + CUDA 12.1 is a safe pairing under CUDA <= 13.0
 # Docker Hub image (mirrorable through daocloud etc); ~4GB, Ampere-compatible
@@ -53,7 +53,7 @@ COPY docker/README.md           /opt/app/README.md
 
 # Custom trainer class must be importable by nnUNetPredictor (checkpoint records
 # trainer_name=nnUNetTrainer_ResEncL, which is NOT in the stock nnunetv2 package).
-COPY docker/mod_trainer.py /opt/conda/lib/python3.10/site-packages/nnunetv2/training/nnUNetTrainer/mod_trainer.py
+COPY docker/resenc_trainer.py /opt/conda/lib/python3.10/site-packages/nnunetv2/training/nnUNetTrainer/resenc_trainer.py
 
 # Sanity: fail the build if a fold weight is missing
 RUN test -f /opt/nnunet/results/Dataset004_BraTS2025MET/nnUNetTrainer_ResEncL__nnUNetResEncUNetLPlans__3d_fullres/fold_0/checkpoint_final.pth \

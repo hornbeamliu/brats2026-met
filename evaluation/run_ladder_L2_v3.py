@@ -22,6 +22,7 @@ Then hands the output to scripts/eval_all_fold_OOF.py (official agg).
 
 See docs/oof_postproc_overfit_check_plan.md (§7.5 L2).
 """
+import os
 import subprocess
 import sys
 import time
@@ -30,8 +31,11 @@ from pathlib import Path
 import numpy as np
 import SimpleITK as sitk
 
-REPO = Path("/mnt/data1/lhb/MoD")
-sys.path.insert(0, str(REPO / "scripts"))
+# Data root holding nnUNet_results / logs. Override with BRATS_ROOT (default CWD).
+REPO = Path(os.environ.get("BRATS_ROOT", ".")).resolve()
+# rc_gap post-processing modules ship alongside this repo under docker/.
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "docker"))
 from rc_gap.rc_boundary_expand import expand_case, align_softmax  # noqa: E402
 
 PRED_ROOT = REPO / ("nnUNet_results/Dataset004_BraTS2025MET/"
@@ -101,7 +105,7 @@ def main():
 
     print("\n=== [L2 v3] official 5-fold OOF eval ===", flush=True)
     subprocess.run(
-        ["/usr/bin/python3", str(REPO / "scripts/eval_all_fold_OOF.py"),
+        [sys.executable, str(HERE / "eval_all_fold_OOF.py"),
          "--pred-template", str(OUT_ROOT / "fold_{fold}"), "--label", "v3"],
         cwd=str(REPO), check=True,
     )

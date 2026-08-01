@@ -43,8 +43,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--in-dir", required=True)
     ap.add_argument("--out-dir", required=True)
-    ap.add_argument("--images-dir",
-                    default="/mnt/data1/lhb/MoD/nnUNet_raw/Dataset004_BraTS2025MET/imagesTs")
+    ap.add_argument("--images-dir", required=True,
+                    help="dir with {case}_0000.nii.gz (T1c) for the brain mask")
     ap.add_argument("--min-brain-frac", type=float, default=0.70,
                     help="Suppress CC if brain fraction below this (default 0.70)")
     args = ap.parse_args()
