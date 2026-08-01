@@ -46,27 +46,10 @@ evaluation/     Leakage-free 5-fold out-of-fold (OOF) audit used for the paper's
   run_ladder_L3_brainF70.py  Ablation rung: + brainF70 (= submitted pipeline)
 ```
 
-Model **weights are not stored in this repository** (~3.9 GB); see below.
-
-## Model weights
-
-The trained 5-fold weights (~3.9 GB) are **not yet publicly released**. Once
-available, place them under `docker/weights/` with this layout (the `Dockerfile`
-bakes them into the image at build time):
-
-```
-docker/weights/Dataset004_BraTS2025MET/
-  nnUNetTrainer_ResEncL__nnUNetResEncUNetLPlans__3d_fullres/
-    fold_0/checkpoint_final.pth
-    ...
-    fold_4/checkpoint_final.pth
-    dataset.json  plans.json  dataset_fingerprint.json
-```
-
 ## Build & run the container
 
 ```bash
-# from the repository root, with docker/weights/ populated
+# from the repository root
 docker build -t brats2026_met:latest -f docker/Dockerfile .
 
 # run on a directory of BraTS cases (one folder per case under /input)
